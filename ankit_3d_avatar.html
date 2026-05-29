@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Ankit Sharma — 3D AI Avatar</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@400&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:radial-gradient(ellipse at 30% 30%, #0d001a 0%, #050010 40%, #000508 100%);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;font-family:'Orbitron',monospace;
+}
+
+/* ── SCENE ── */
+.scene{
+  width:420px;height:520px;
+  perspective:900px;
+  position:relative;
+}
+
+/* ── GRID FLOOR ── */
+.grid-floor{
+  position:absolute;bottom:-20px;left:50%;
+  width:400px;height:180px;
+  transform:translateX(-50%) rotateX(70deg);
+  background-image:
+    linear-gradient(rgba(0,240,255,.18) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,240,255,.18) 1px,transparent 1px);
+  background-size:36px 36px;
+  border-radius:4px;
+  filter:blur(.4px);
+  animation:gridpulse 3s ease-in-out infinite;
+}
+@keyframes gridpulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+/* ── AMBIENT GLOW ── */
+.ambient{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(60px);
+  pointer-events:none;
+  animation:orb ease-in-out infinite;
+}
+.amb1{width:300px;height:300px;top:10%;left:10%;
+  background:radial-gradient(circle,rgba(0,240,255,.12),transparent 70%);
+  animation-duration:6s;}
+.amb2{width:250px;height:250px;top:20%;right:5%;
+  background:radial-gradient(circle,rgba(123,45,255,.1),transparent 70%);
+  animation-duration:8s;animation-delay:-3s;}
+.amb3{width:200px;height:200px;bottom:10%;left:20%;
+  background:radial-gradient(circle,rgba(255,45,106,.08),transparent 70%);
+  animation-duration:7s;animation-delay:-2s;}
+@keyframes orb{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-20px)}}
+
+/* ── HOLO RINGS ── */
+.rings{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%)}
+.ring{
+  position:absolute;border-radius:50%;border:1px solid;
+  left:50%;top:50%;
+  animation:ringexpand linear infinite;
+}
+.ring1{width:180px;height:60px;margin:-30px 0 0 -90px;
+  border-color:rgba(0,240,255,.25);animation-duration:3s;
+  transform:rotateX(80deg);}
+.ring2{width:240px;height:80px;margin:-40px 0 0 -120px;
+  border-color:rgba(123,45,255,.2);animation-duration:4s;animation-delay:-1.5s;
+  transform:rotateX(80deg);}
+.ring3{width:300px;height:100px;margin:-50px 0 0 -150px;
+  border-color:rgba(255,45,106,.12);animation-duration:5s;animation-delay:-2.5s;
+  transform:rotateX(80deg);}
+@keyframes ringexpand{
+  0%{opacity:0;transform:rotateX(80deg) scale(.6)}
+  50%{opacity:1}
+  100%{opacity:0;transform:rotateX(80deg) scale(1.4)}
+}
+
+/* ══════════════════
+   3D CHARACTER BODY
+══════════════════ */
+.character{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-54%);
+  animation:float 4s ease-in-out infinite;
+  transform-style:preserve-3d;
+  filter:drop-shadow(0 30px 40px rgba(0,240,255,.25));
+}
+@keyframes float{
+  0%,100%{transform:translate(-50%,-54%) translateY(0) rotateY(0deg)}
+  25%{transform:translate(-50%,-54%) translateY(-14px) rotateY(4deg)}
+  75%{transform:translate(-50%,-54%) translateY(-8px) rotateY(-4deg)}
+}
+
+/* ── SHADOW ── */
+.char-shadow{
+  position:absolute;bottom:-40px;left:50%;transform:translateX(-50%);
+  width:160px;height:24px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,240,255,.3),transparent 70%);
+  animation:shadowpulse 4s ease-in-out infinite;
+}
+@keyframes shadowpulse{
+  0%,100%{transform:translateX(-50%) scale(1);opacity:.6}
+  25%{transform:translateX(-50%) scale(.7);opacity:.3}
+}
+
+/* THE SVG */
+.char-svg{display:block;overflow:visible}
+
+/* Eye animations */
+.eye-glow{animation:eyeaura 2s ease-in-out infinite}
+@keyframes eyeaura{0%,100%{opacity:.6}50%{opacity:1}}
+.pupil{animation:look 6s ease-in-out infinite}
+@keyframes look{
+  0%,100%{transform:translate(0,0)}
+  20%{transform:translate(2px,-1px)}
+  40%{transform:translate(-2px,1px)}
+  60%{transform:translate(1px,2px)}
+  80%{transform:translate(-1px,-2px)}
+}
+.eyelid{animation:blink 5s ease-in-out infinite}
+@keyframes blink{0%,88%,100%{transform:scaleY(1)}93%{transform:scaleY(0.05)}}
+
+/* Mouth */
+.mouthbar{animation:mouthpulse 2s ease-in-out infinite}
+.mouthbar:nth-child(2){animation-delay:.15s}
+.mouthbar:nth-child(3){animation-delay:.3s}
+.mouthbar:nth-child(4){animation-delay:.15s}
+@keyframes mouthpulse{0%,100%{opacity:.5;transform:scaleY(.4)}50%{opacity:1;transform:scaleY(1)}}
+
+/* Chest screen */
+.screen-line{
+  stroke-dasharray:40;stroke-dashoffset:40;
+  animation:drawline 2s ease forwards;
+}
+.screen-line:nth-child(2){animation-delay:.3s}
+.screen-line:nth-child(3){animation-delay:.6s}
+@keyframes drawline{to{stroke-dashoffset:0}}
+
+.screen-glow{animation:screenpulse 1.5s ease-in-out infinite}
+@keyframes screenpulse{0%,100%{opacity:.7}50%{opacity:1}}
+
+/* Antenna */
+.ant-ball{animation:antpulse .8s ease-in-out infinite}
+@keyframes antpulse{0%,100%{r:4;opacity:.6}50%{r:6;opacity:1}}
+
+/* Energy orbs on hands */
+.hand-orb{animation:handenergy 1.5s ease-in-out infinite}
+.hand-orb-r{animation:handenergy 1.5s ease-in-out infinite;animation-delay:.75s}
+@keyframes handenergy{
+  0%,100%{transform:scale(1);opacity:.6}
+  50%{transform:scale(1.5);opacity:1}
+}
+
+/* Circuit lines */
+.circuit{
+  stroke-dasharray:60;stroke-dashoffset:60;
+  animation:circuit 1.5s ease forwards infinite;
+}
+@keyframes circuit{
+  0%{stroke-dashoffset:60;opacity:1}
+  70%{stroke-dashoffset:0;opacity:1}
+  100%{stroke-dashoffset:0;opacity:0}
+}
+
+/* Shoulder sparks */
+.spark{animation:sparkle 2s ease-in-out infinite}
+.spark:nth-child(2){animation-delay:.5s}
+.spark:nth-child(3){animation-delay:1s}
+@keyframes sparkle{
+  0%,100%{opacity:0;transform:scale(0)}
+  50%{opacity:1;transform:scale(1)}
+}
+
+/* ── INFO PANEL ── */
+.info-panel{
+  position:absolute;bottom:16px;left:50%;
+  transform:translateX(-50%);
+  text-align:center;width:360px;
+}
+.info-name{
+  font-size:1.6rem;font-weight:900;letter-spacing:.12em;
+  background:linear-gradient(135deg,#00f0ff,#7b2dff,#ff2d6a);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:nameglow 2s ease-in-out infinite;
+}
+@keyframes nameglow{
+  0%,100%{filter:drop-shadow(0 0 8px rgba(0,240,255,.4))}
+  50%{filter:drop-shadow(0 0 20px rgba(0,240,255,.8))}
+}
+.info-role{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;color:rgba(0,240,255,.7);
+  letter-spacing:.2em;margin-top:4px;
+}
+.info-status{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:8px;padding:4px 14px;border-radius:50px;
+  border:1px solid rgba(0,255,136,.25);background:rgba(0,255,136,.05);
+  font-size:.65rem;color:rgba(0,255,136,.8);letter-spacing:.1em;
+}
+.dot{width:6px;height:6px;background:#00ff88;border-radius:50%;
+  animation:dotpulse 1.2s ease-in-out infinite}
+@keyframes dotpulse{0%,100%{box-shadow:0 0 0 0 rgba(0,255,136,.5)}50%{box-shadow:0 0 0 4px rgba(0,255,136,0)}}
+
+/* Data stream lines left/right */
+.data-lines{position:absolute;top:50%;width:80px;display:flex;flex-direction:column;gap:6px}
+.dl-left{left:0;transform:translateY(-50%)}
+.dl-right{right:0;transform:translateY(-50%)}
+.dl{height:1px;background:linear-gradient(90deg,transparent,rgba(0,240,255,.5));
+  animation:dlscroll 2s ease-in-out infinite;border-radius:1px}
+.dl-right .dl{background:linear-gradient(90deg,rgba(0,240,255,.5),transparent)}
+.dl:nth-child(1){width:60%;animation-delay:0s}
+.dl:nth-child(2){width:90%;animation-delay:.3s}
+.dl:nth-child(3){width:70%;animation-delay:.6s}
+.dl:nth-child(4){width:50%;animation-delay:.9s}
+.dl:nth-child(5){width:80%;animation-delay:1.2s}
+@keyframes dlscroll{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* Floating code snippets */
+.code-tag{
+  position:absolute;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;color:rgba(0,240,255,.5);
+  padding:3px 8px;border:1px solid rgba(0,240,255,.15);
+  border-radius:4px;background:rgba(0,240,255,.03);
+  animation:codefloat ease-in-out infinite;
+  white-space:nowrap;
+}
+.ct1{top:8%;left:2%;animation-duration:5s}
+.ct2{top:15%;right:2%;animation-duration:6s;animation-delay:-2s;color:rgba(123,45,255,.6);border-color:rgba(123,45,255,.2)}
+.ct3{top:35%;left:1%;animation-duration:7s;animation-delay:-1s;color:rgba(0,255,136,.5);border-color:rgba(0,255,136,.15)}
+.ct4{bottom:30%;right:2%;animation-duration:5.5s;animation-delay:-3s;color:rgba(255,45,106,.5);border-color:rgba(255,45,106,.15)}
+@keyframes codefloat{
+  0%,100%{transform:translateY(0);opacity:.5}
+  50%{transform:translateY(-10px);opacity:1}
+}
+
+/* Particle dots */
+.particle{
+  position:absolute;border-radius:50%;
+  animation:particledrift linear infinite;
+}
+@keyframes particledrift{
+  0%{transform:translateY(0) translateX(0);opacity:0}
+  20%{opacity:.8}
+  80%{opacity:.4}
+  100%{transform:translateY(-200px) translateX(var(--dx));opacity:0}
+}
+
+/* Download button */
+.dl-btn{
+  position:absolute;top:16px;right:16px;
+  padding:8px 18px;border-radius:8px;border:1px solid rgba(0,240,255,.3);
+  background:rgba(0,240,255,.06);color:#00f0ff;
+  font-family:'Orbitron',monospace;font-size:.62rem;
+  cursor:pointer;letter-spacing:.08em;transition:all .3s;
+  text-decoration:none;display:flex;align-items:center;gap:6px;
+}
+.dl-btn:hover{background:rgba(0,240,255,.12);box-shadow:0 0 20px rgba(0,240,255,.2)}
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <!-- Ambient glows -->
+  <div class="ambient amb1"></div>
+  <div class="ambient amb2"></div>
+  <div class="ambient amb3"></div>
+
+  <!-- Grid floor -->
+  <div class="grid-floor"></div>
+
+  <!-- Holo rings -->
+  <div class="rings">
+    <div class="ring ring1"></div>
+    <div class="ring ring2"></div>
+    <div class="ring ring3"></div>
+  </div>
+
+  <!-- Data lines -->
+  <div class="data-lines dl-left">
+    <div class="dl"></div><div class="dl"></div><div class="dl"></div>
+    <div class="dl"></div><div class="dl"></div>
+  </div>
+  <div class="data-lines dl-right">
+    <div class="dl"></div><div class="dl"></div><div class="dl"></div>
+    <div class="dl"></div><div class="dl"></div>
+  </div>
+
+  <!-- Code snippets floating -->
+  <div class="code-tag ct1">&lt;AI /&gt;</div>
+  <div class="code-tag ct2">{ design }</div>
+  <div class="code-tag ct3">npm run dev</div>
+  <div class="code-tag ct4">sales++</div>
+
+  <!-- 3D CHARACTER -->
+  <div class="character">
+    <div class="char-shadow"></div>
+    <svg class="char-svg" width="220" height="300" viewBox="0 0 220 300" fill="none">
+      <defs>
+        <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1e1e35"/>
+          <stop offset="100%" stop-color="#0d0d1f"/>
+        </linearGradient>
+        <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00f0ff"/>
+          <stop offset="100%" stop-color="#7b2dff"/>
+        </linearGradient>
+        <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7b2dff"/>
+          <stop offset="100%" stop-color="#ff2d6a"/>
+        </linearGradient>
+        <linearGradient id="gbody" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#181830"/>
+          <stop offset="50%" stop-color="#0f0f22"/>
+          <stop offset="100%" stop-color="#0a0a18"/>
+        </linearGradient>
+        <linearGradient id="gleg" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#181830"/>
+          <stop offset="100%" stop-color="#0a0a14"/>
+        </linearGradient>
+        <radialGradient id="eyeglow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#00f0ff" stop-opacity=".5"/>
+          <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="2.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="softglow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="strongglow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="6" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <!-- 3D shading -->
+        <linearGradient id="shade" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(0,0,0,.4)"/>
+          <stop offset="40%" stop-color="rgba(255,255,255,.03)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,.5)"/>
+        </linearGradient>
+        <linearGradient id="topshade" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="rgba(255,255,255,.06)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,.3)"/>
+        </linearGradient>
+      </defs>
+
+      <!-- ═══ ANTENNA ═══ -->
+      <line x1="110" y1="4" x2="110" y2="28" stroke="#00f0ff" stroke-width="2.5" opacity=".6"/>
+      <line x1="100" y1="10" x2="110" y2="20" stroke="#00f0ff" stroke-width="1.5" opacity=".4"/>
+      <line x1="120" y1="10" x2="110" y2="20" stroke="#00f0ff" stroke-width="1.5" opacity=".4"/>
+      <circle class="ant-ball" cx="110" cy="4" r="4" fill="#00f0ff" filter="url(#strongglow)"/>
+      <!-- Antenna glow ring -->
+      <circle cx="110" cy="4" r="10" fill="none" stroke="#00f0ff" stroke-width="1" opacity=".2" class="eye-glow"/>
+
+      <!-- ═══ HEAD ═══ -->
+      <!-- Head base - 3D effect with multiple layers -->
+      <!-- Back shadow -->
+      <rect x="46" y="26" width="120" height="90" rx="18" fill="rgba(0,0,0,.6)" transform="translate(4,4)"/>
+      <!-- Main head -->
+      <rect x="46" y="26" width="120" height="90" rx="18" fill="url(#gbody)" stroke="url(#g2)" stroke-width="1.8"/>
+      <!-- 3D top highlight -->
+      <rect x="46" y="26" width="120" height="90" rx="18" fill="url(#topshade)" opacity=".8"/>
+      <!-- Side shading -->
+      <rect x="46" y="26" width="120" height="90" rx="18" fill="url(#shade)" opacity=".6"/>
+      <!-- Inner panel -->
+      <rect x="56" y="34" width="100" height="74" rx="12" fill="rgba(0,240,255,.02)" stroke="rgba(0,240,255,.12)" stroke-width="1"/>
+
+      <!-- Head top panel screws -->
+      <circle cx="60" cy="34" r="2.5" fill="#1a1a30" stroke="rgba(0,240,255,.3)" stroke-width="1"/>
+      <circle cx="160" cy="34" r="2.5" fill="#1a1a30" stroke="rgba(0,240,255,.3)" stroke-width="1"/>
+      <circle cx="60" cy="108" r="2.5" fill="#1a1a30" stroke="rgba(0,240,255,.3)" stroke-width="1"/>
+      <circle cx="160" cy="108" r="2.5" fill="#1a1a30" stroke="rgba(0,240,255,.3)" stroke-width="1"/>
+
+      <!-- ═══ EYES ═══ -->
+      <!-- Left eye -->
+      <g class="eyelid">
+        <!-- Eye socket -->
+        <rect x="60" y="48" width="36" height="24" rx="8" fill="#050510" stroke="url(#g2)" stroke-width="1.8"/>
+        <!-- Eye glow bg -->
+        <rect x="62" y="50" width="32" height="20" rx="6" fill="url(#eyeglow)" class="eye-glow"/>
+        <!-- Iris -->
+        <g class="pupil">
+          <circle cx="78" cy="60" r="9" fill="#001520"/>
+          <circle cx="78" cy="60" r="7" fill="url(#g2)" opacity=".9" filter="url(#glow)"/>
+          <circle cx="78" cy="60" r="4" fill="#00f0ff" opacity=".95"/>
+          <circle cx="78" cy="60" r="2" fill="#fff"/>
+          <!-- Reflection -->
+          <circle cx="81" cy="57" r="1.2" fill="rgba(255,255,255,.8)"/>
+        </g>
+        <!-- Scan line on eye -->
+        <rect x="62" y="59" width="32" height="1" fill="#00f0ff" opacity=".3"/>
+      </g>
+
+      <!-- Right eye -->
+      <g class="eyelid">
+        <rect x="124" y="48" width="36" height="24" rx="8" fill="#050510" stroke="url(#g2)" stroke-width="1.8"/>
+        <rect x="126" y="50" width="32" height="20" rx="6" fill="url(#eyeglow)" class="eye-glow"/>
+        <g class="pupil">
+          <circle cx="142" cy="60" r="9" fill="#001520"/>
+          <circle cx="142" cy="60" r="7" fill="url(#g2)" opacity=".9" filter="url(#glow)"/>
+          <circle cx="142" cy="60" r="4" fill="#00f0ff" opacity=".95"/>
+          <circle cx="142" cy="60" r="2" fill="#fff"/>
+          <circle cx="145" cy="57" r="1.2" fill="rgba(255,255,255,.8)"/>
+        </g>
+        <rect x="126" y="59" width="32" height="1" fill="#00f0ff" opacity=".3"/>
+      </g>
+
+      <!-- Nose LED -->
+      <circle cx="110" cy="78" r="3" fill="#7b2dff" filter="url(#glow)" opacity=".9"/>
+      <circle cx="110" cy="78" r="6" fill="none" stroke="#7b2dff" stroke-width="1" opacity=".3" class="eye-glow"/>
+
+      <!-- ═══ MOUTH ═══ -->
+      <rect x="76" y="88" width="68" height="20" rx="8" fill="#050510" stroke="rgba(0,240,255,.3)" stroke-width="1.2"/>
+      <!-- Mouth bars (talking animation) -->
+      <rect class="mouthbar" x="82" y="92" width="8" height="12" rx="3" fill="url(#g2)" transform-origin="82 98"/>
+      <rect class="mouthbar" x="94" y="92" width="8" height="12" rx="3" fill="#7b2dff" transform-origin="94 98"/>
+      <rect class="mouthbar" x="106" y="92" width="8" height="12" rx="3" fill="url(#g2)" transform-origin="106 98"/>
+      <rect class="mouthbar" x="118" y="92" width="8" height="12" rx="3" fill="#ff2d6a" transform-origin="118 98"/>
+      <rect class="mouthbar" x="130" y="92" width="8" height="12" rx="3" fill="url(#g2)" transform-origin="130 98"/>
+
+      <!-- ═══ NECK ═══ -->
+      <rect x="88" y="116" width="44" height="18" rx="6" fill="url(#gbody)" stroke="rgba(0,240,255,.2)" stroke-width="1.2"/>
+      <!-- Neck vents -->
+      <rect x="94" y="120" width="4" height="10" rx="2" fill="rgba(0,240,255,.15)"/>
+      <rect x="101" y="120" width="4" height="10" rx="2" fill="rgba(0,240,255,.15)"/>
+      <rect x="108" y="120" width="4" height="10" rx="2" fill="rgba(0,240,255,.15)"/>
+      <rect x="115" y="120" width="4" height="10" rx="2" fill="rgba(0,240,255,.15)"/>
+      <rect x="122" y="120" width="4" height="10" rx="2" fill="rgba(0,240,255,.15)"/>
+
+      <!-- ═══ TORSO ═══ -->
+      <!-- Shadow -->
+      <rect x="34" y="132" width="154" height="110" rx="20" fill="rgba(0,0,0,.5)" transform="translate(5,5)"/>
+      <!-- Main body -->
+      <rect x="34" y="132" width="154" height="110" rx="20" fill="url(#gbody)" stroke="url(#g2)" stroke-width="1.8"/>
+      <!-- 3D shading -->
+      <rect x="34" y="132" width="154" height="110" rx="20" fill="url(#shade)" opacity=".7"/>
+      <rect x="34" y="132" width="154" height="110" rx="20" fill="url(#topshade)" opacity=".6"/>
+
+      <!-- Body panel lines -->
+      <line x1="34" y1="172" x2="188" y2="172" stroke="rgba(0,240,255,.08)" stroke-width="1"/>
+      <line x1="34" y1="202" x2="188" y2="202" stroke="rgba(0,240,255,.08)" stroke-width="1"/>
+      <line x1="111" y1="132" x2="111" y2="242" stroke="rgba(0,240,255,.06)" stroke-width="1"/>
+
+      <!-- Shoulder detail -->
+      <rect x="34" y="132" width="30" height="30" rx="0" fill="rgba(0,240,255,.04)" stroke="none"/>
+      <rect x="158" y="132" width="28" height="30" rx="0" fill="rgba(0,240,255,.04)" stroke="none"/>
+
+      <!-- ═══ CHEST SCREEN ═══ -->
+      <rect x="56" y="144" width="110" height="72" rx="10" fill="#020210" stroke="rgba(0,240,255,.25)" stroke-width="1.5"/>
+      <!-- Screen glow -->
+      <rect x="57" y="145" width="108" height="70" rx="9" fill="rgba(0,240,255,.04)" class="screen-glow"/>
+      <!-- Screen corner decorations -->
+      <path d="M56 154 L56 144 L66 144" stroke="url(#g2)" stroke-width="1.5" fill="none"/>
+      <path d="M156 154 L166 154 L166 144" stroke="url(#g2)" stroke-width="1.5" fill="none"/>
+      <path d="M56 206 L56 216 L66 216" stroke="url(#g2)" stroke-width="1.5" fill="none"/>
+      <path d="M156 206 L166 206 L166 216" stroke="url(#g2)" stroke-width="1.5" fill="none"/>
+      <!-- Screen content -->
+      <text x="111" y="162" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="7.5" fill="#00f0ff" opacity=".9">&gt; ANKIT.DEV v2.0</text>
+      <!-- Animated lines on screen -->
+      <line class="screen-line" x1="66" y1="170" x2="106" y2="170" stroke="#7b2dff" stroke-width="1.2" opacity=".7"/>
+      <line class="screen-line" x1="66" y1="178" x2="156" y2="178" stroke="#00f0ff" stroke-width="1.2" opacity=".5"/>
+      <line class="screen-line" x1="66" y1="186" x2="136" y2="186" stroke="#7b2dff" stroke-width="1.2" opacity=".4"/>
+      <!-- Status indicators -->
+      <circle cx="70" cy="200" r="3" fill="#00ff88" filter="url(#glow)" opacity=".9"/>
+      <text x="77" y="203" font-family="monospace" font-size="6" fill="rgba(0,255,136,.8)">ONLINE</text>
+      <circle cx="120" cy="200" r="3" fill="#ff2d6a" filter="url(#glow)" opacity=".9"/>
+      <text x="127" y="203" font-family="monospace" font-size="6" fill="rgba(255,45,106,.8)">ACTIVE</text>
+      <!-- Progress bar -->
+      <rect x="66" y="208" width="90" height="3" rx="1.5" fill="rgba(255,255,255,.05)"/>
+      <rect x="66" y="208" width="72" height="3" rx="1.5" fill="url(#g2)"/>
+
+      <!-- Shoulder bolts -->
+      <circle cx="46" cy="144" r="7" fill="#10101e" stroke="rgba(0,240,255,.4)" stroke-width="1.5"/>
+      <circle cx="46" cy="144" r="3.5" fill="url(#g2)" opacity=".7"/>
+      <circle cx="176" cy="144" r="7" fill="#10101e" stroke="rgba(0,240,255,.4)" stroke-width="1.5"/>
+      <circle cx="176" cy="144" r="3.5" fill="url(#g2)" opacity=".7"/>
+
+      <!-- Shoulder sparks -->
+      <g class="spark"><circle cx="46" cy="144" r="12" fill="none" stroke="#00f0ff" stroke-width="1" opacity=".4"/></g>
+      <g class="spark"><circle cx="176" cy="144" r="12" fill="none" stroke="#00f0ff" stroke-width="1" opacity=".4"/></g>
+
+      <!-- Circuit decoration on torso -->
+      <path d="M34 180 L20 180 L20 200 L34 200" stroke="rgba(0,240,255,.2)" stroke-width="1" fill="none" class="circuit"/>
+      <circle cx="20" cy="190" r="2.5" fill="#00f0ff" opacity=".5" filter="url(#glow)"/>
+      <path d="M188 180 L202 180 L202 200 L188 200" stroke="rgba(123,45,255,.2)" stroke-width="1" fill="none" class="circuit"/>
+      <circle cx="202" cy="190" r="2.5" fill="#7b2dff" opacity=".5" filter="url(#glow)"/>
+
+      <!-- ═══ LEFT ARM ═══ -->
+      <!-- Shadow -->
+      <rect x="5" y="132" width="32" height="84" rx="14" fill="rgba(0,0,0,.4)" transform="translate(3,4)"/>
+      <!-- Arm -->
+      <rect x="5" y="132" width="32" height="84" rx="14" fill="url(#gbody)" stroke="rgba(0,240,255,.35)" stroke-width="1.5"/>
+      <rect x="5" y="132" width="32" height="84" rx="14" fill="url(#shade)" opacity=".6"/>
+      <!-- Arm vents -->
+      <rect x="11" y="148" width="20" height="5" rx="2.5" fill="rgba(0,240,255,.12)"/>
+      <rect x="11" y="157" width="20" height="5" rx="2.5" fill="rgba(0,240,255,.12)"/>
+      <rect x="11" y="166" width="20" height="5" rx="2.5" fill="rgba(123,45,255,.12)"/>
+      <rect x="11" y="175" width="20" height="5" rx="2.5" fill="rgba(0,240,255,.12)"/>
+      <!-- Elbow joint -->
+      <rect x="9" y="194" width="24" height="8" rx="4" fill="#10101e" stroke="rgba(0,240,255,.25)" stroke-width="1"/>
+      <!-- Hand -->
+      <rect x="7" y="210" width="28" height="22" rx="10" fill="url(#gbody)" stroke="rgba(0,240,255,.3)" stroke-width="1.5"/>
+      <rect x="7" y="210" width="28" height="22" rx="10" fill="url(#shade)" opacity=".5"/>
+      <!-- Fingers hint -->
+      <line x1="13" y1="213" x2="13" y2="228" stroke="rgba(0,240,255,.2)" stroke-width="1.5"/>
+      <line x1="19" y1="213" x2="19" y2="228" stroke="rgba(0,240,255,.2)" stroke-width="1.5"/>
+      <line x1="25" y1="213" x2="25" y2="228" stroke="rgba(0,240,255,.2)" stroke-width="1.5"/>
+      <!-- Energy orb left -->
+      <circle class="hand-orb" cx="21" cy="234" r="7" fill="none" stroke="#00f0ff" stroke-width="1.5" filter="url(#glow)"/>
+      <circle cx="21" cy="234" r="4" fill="url(#g2)" opacity=".8" filter="url(#glow)"/>
+
+      <!-- ═══ RIGHT ARM ═══ -->
+      <rect x="185" y="132" width="32" height="84" rx="14" fill="rgba(0,0,0,.4)" transform="translate(3,4)"/>
+      <rect x="185" y="132" width="32" height="84" rx="14" fill="url(#gbody)" stroke="rgba(0,240,255,.35)" stroke-width="1.5"/>
+      <rect x="185" y="132" width="32" height="84" rx="14" fill="url(#shade)" opacity=".6"/>
+      <rect x="191" y="148" width="20" height="5" rx="2.5" fill="rgba(0,240,255,.12)"/>
+      <rect x="191" y="157" width="20" height="5" rx="2.5" fill="rgba(0,240,255,.12)"/>
+      <rect x="191" y="166" width="20" height="5" rx="2.5" fill="rgba(123,45,255,.12)"/>
+      <rect x="191" y="175" width="20" height="5" rx="2.5" fill="rgba(0,240,255,.12)"/>
+      <rect x="189" y="194" width="24" height="8" rx="4" fill="#10101e" stroke="rgba(0,240,255,.25)" stroke-width="1"/>
+      <rect x="187" y="210" width="28" height="22" rx="10" fill="url(#gbody)" stroke="rgba(0,240,255,.3)" stroke-width="1.5"/>
+      <rect x="187" y="210" width="28" height="22" rx="10" fill="url(#shade)" opacity=".5"/>
+      <line x1="193" y1="213" x2="193" y2="228" stroke="rgba(0,240,255,.2)" stroke-width="1.5"/>
+      <line x1="199" y1="213" x2="199" y2="228" stroke="rgba(0,240,255,.2)" stroke-width="1.5"/>
+      <line x1="205" y1="213" x2="205" y2="228" stroke="rgba(0,240,255,.2)" stroke-width="1.5"/>
+      <circle class="hand-orb-r" cx="201" cy="234" r="7" fill="none" stroke="#7b2dff" stroke-width="1.5" filter="url(#glow)"/>
+      <circle cx="201" cy="234" r="4" fill="url(#g3)" opacity=".8" filter="url(#glow)"/>
+
+      <!-- ═══ LEGS ═══ -->
+      <!-- Left leg shadow -->
+      <rect x="58" y="240" width="42" height="58" rx="14" fill="rgba(0,0,0,.4)" transform="translate(4,4)"/>
+      <rect x="58" y="240" width="42" height="58" rx="14" fill="url(#gleg)" stroke="rgba(0,240,255,.25)" stroke-width="1.5"/>
+      <rect x="58" y="240" width="42" height="58" rx="14" fill="url(#shade)" opacity=".5"/>
+      <!-- Knee joint left -->
+      <rect x="63" y="268" width="32" height="8" rx="4" fill="#10101e" stroke="rgba(0,240,255,.2)" stroke-width="1"/>
+      <!-- Foot left -->
+      <rect x="54" y="292" width="50" height="16" rx="8" fill="url(#gbody)" stroke="rgba(0,240,255,.25)" stroke-width="1.5"/>
+
+      <!-- Right leg shadow -->
+      <rect x="122" y="240" width="42" height="58" rx="14" fill="rgba(0,0,0,.4)" transform="translate(4,4)"/>
+      <rect x="122" y="240" width="42" height="58" rx="14" fill="url(#gleg)" stroke="rgba(0,240,255,.25)" stroke-width="1.5"/>
+      <rect x="122" y="240" width="42" height="58" rx="14" fill="url(#shade)" opacity=".5"/>
+      <rect x="127" y="268" width="32" height="8" rx="4" fill="#10101e" stroke="rgba(0,240,255,.2)" stroke-width="1"/>
+      <rect x="118" y="292" width="50" height="16" rx="8" fill="url(#gbody)" stroke="rgba(0,240,255,.25)" stroke-width="1.5"/>
+
+      <!-- Leg vents -->
+      <rect x="65" y="248" width="28" height="4" rx="2" fill="rgba(0,240,255,.1)"/>
+      <rect x="65" y="256" width="28" height="4" rx="2" fill="rgba(0,240,255,.1)"/>
+      <rect x="129" y="248" width="28" height="4" rx="2" fill="rgba(0,240,255,.1)"/>
+      <rect x="129" y="256" width="28" height="4" rx="2" fill="rgba(0,240,255,.1)"/>
+
+      <!-- Foot glow -->
+      <rect x="54" y="304" width="50" height="4" rx="2" fill="url(#g2)" opacity=".4" filter="url(#glow)"/>
+      <rect x="118" y="304" width="50" height="4" rx="2" fill="url(#g2)" opacity=".4" filter="url(#glow)"/>
+    </svg>
+  </div>
+
+  <!-- INFO PANEL -->
+  <div class="info-panel">
+    <div class="info-name">ANKIT SHARMA</div>
+    <div class="info-role">AI ENGINEER · DESIGNER · SALES</div>
+    <div class="info-status">
+      <span class="dot"></span>
+      AVAILABLE FOR HIRE
+    </div>
+  </div>
+
+  <!-- Particles -->
+  <div id="particles"></div>
+</div>
+
+<script>
+// Spawn floating particles
+const pc = document.getElementById("particles");
+const colors = ["#00f0ff","#7b2dff","#ff2d6a","#00ff88","#ffaa00"];
+for(let i=0;i<22;i++){
+  const p = document.createElement("div");
+  p.className = "particle";
+  const sz = Math.random()*3+1;
+  const x = Math.random()*420;
+  const y = Math.random()*520+100;
+  const dur = Math.random()*6+5;
+  const del = Math.random()*8;
+  const dx = (Math.random()-0.5)*60;
+  p.style.cssText = `
+    width:${sz}px;height:${sz}px;
+    left:${x}px;top:${y}px;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    box-shadow:0 0 ${sz*3}px currentColor;
+    --dx:${dx}px;
+    animation-duration:${dur}s;
+    animation-delay:${del}s;
+  `;
+  pc.appendChild(p);
+}
+</script>
+</body>
+</html>
